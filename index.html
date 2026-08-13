@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCSE Maths: Non-Right Angled Triangles</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & Kalam -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- MathJax Configuration for TeX formulas -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)'], ['$', '$']],
+                displayMath: [['\\[', '\\]'], ['$$', '$$']]
+            },
+            options: {
+                enableMenu: false
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+        }
+        .handwritten {
+            font-family: 'Kalam', cursive;
+        }
+        /* Grey school graph grid background */
+        .grid-bg {
+            background-color: #f1f5f9;
+            background-image: 
+                linear-gradient(to right, rgba(148, 163, 184, 0.25) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.25) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        svg {
+            touch-action: none;
+        }
+        .draggable-point {
+            cursor: move;
+            transition: r 0.15s ease, fill 0.15s ease;
+        }
+        .draggable-point:hover {
+            r: 10;
+        }
+    </style>
+</head>
+<body class="grid-bg min-h-screen text-slate-800 flex flex-col pb-12">
+
+    <!-- HEADER BAR -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b-4 border-indigo-600 shadow-md px-6 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
+                    <i class="fa-solid fa-shapes text-indigo-600"></i> GCSE Maths: Non-Right Angled Triangles
+                </h1>
+                <p class="text-xs text-slate-500 font-semibold mt-0.5">Interactive Sine Rule, Cosine Rule, Triangle Area &amp; Segment Geometry</p>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <!-- Dynamic Progress Tracker -->
+                <div class="flex items-center gap-3 bg-slate-50 border-2 border-slate-200 rounded-xl p-2.5 shadow-inner">
+                    <div class="text-right">
+                        <p class="text-[9px] text-slate-500 font-bold uppercase tracking-wider">Tasks Solved</p>
+                        <p class="text-xs font-extrabold text-indigo-800" id="progress-score">0 / 10 Completed</p>
+                    </div>
+                    <div class="w-20 md:w-28 bg-slate-200 h-3 rounded-full overflow-hidden relative border border-slate-300">
+                        <div id="progress-bar-fill" class="bg-indigo-600 h-full w-0 transition-all duration-700"></div>
+                    </div>
+                    <div class="pl-2 border-l-2 border-slate-300 text-center">
+                        <p class="text-[9px] text-slate-500 font-bold uppercase tracking-wider">Total Stars</p>
+                        <p class="text-sm font-black text-amber-500 flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-star animate-bounce"></i> 
+                            <span id="stars-count" class="text-slate-900">0</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notification Toast Popup -->
+    <div id="notification-toast" class="fixed top-24 right-4 z-50 max-w-sm w-full bg-slate-900 text-white p-4 rounded-xl shadow-2xl border-2 border-indigo-500 transform translate-x-full opacity-0 transition-all duration-300 pointer-events-none flex items-start gap-3">
+        <div class="p-1 rounded-full bg-indigo-600" id="toast-icon">
+            <i class="fa-solid fa-circle-info"></i>
+        </div>
+        <div>
+            <h4 class="font-bold text-sm" id="toast-title">Notice</h4>
+            <p class="text-xs text-slate-300 mt-0.5" id="toast-message">Feedback statement.</p>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 md:px-8 mt-8 space-y-8">
+
+        <!-- LEARNING OBJECTIVES CARD -->
+        <section class="bg-white rounded-2xl border-2 border-indigo-200 shadow-md p-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-3 h-full bg-indigo-600"></div>
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center text-indigo-700 text-xl font-black">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Learning Objectives</h2>
+                    <p class="text-xs text-slate-500">By the end of this interactive lesson, you will be able to:</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-start gap-3 hover:border-indigo-400 transition-all">
+                    <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">1</div>
+                    <div>
+                        <h3 class="font-bold text-xs text-slate-900 mb-1">Apply Sine &amp; Cosine Rules</h3>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">Calculate missing side lengths and interior angles in non-right angled triangles using $\frac{a}{\sin A} = \frac{b}{\sin B}$ and $a^2 = b^2 + c^2 - 2bc \cos A$.</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-start gap-3 hover:border-amber-400 transition-all">
+                    <div class="w-7 h-7 rounded-lg bg-amber-500 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">2</div>
+                    <div>
+                        <h3 class="font-bold text-xs text-slate-900 mb-1">Select the Correct Formula</h3>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">Identify when to use the Sine Rule versus the Cosine Rule based on given angle-side opposite pairs, included wedged angles, or 3-side setups.</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-start gap-3 hover:border-emerald-400 transition-all">
+                    <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">3</div>
+                    <div>
+                        <h3 class="font-bold text-xs text-slate-900 mb-1">Solve Multi-Step Geometry</h3>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">Calculate non-right triangle areas ($\frac{1}{2}ab\sin C$) and solve complex Higher Tier GCSE problems involving parallelograms, sectors, and circle segments.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 0: INTERACTIVE TRIANGLE OPERATIONS & DYNAMIC SIMULATOR -->
+        <section class="bg-white rounded-2xl border-2 border-slate-200 shadow-lg p-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-3 h-full bg-indigo-600"></div>
+            <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center text-indigo-800 text-xl font-black">0</div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Interactive Triangle Operations</h2>
+                        <p class="text-sm text-slate-500">Drag vertices <span class="font-bold text-indigo-600">A</span>, <span class="font-bold text-amber-500">B</span>, or <span class="font-bold text-emerald-600">C</span> to explore Sine Rule, Cosine Rule, and Area live!</p>
+                    </div>
+                </div>
+                
+                <!-- Mode Selector Tabs -->
+                <div class="flex items-center bg-slate-100 p-1.5 rounded-xl border border-slate-200 gap-1 flex-wrap" id="sim-tabs">
+                    <button onclick="switchSimMode('sine')" id="sim-tab-sine" class="px-3 py-1.5 bg-indigo-600 text-white font-bold rounded-lg text-xs shadow transition-all">
+                        Sine Rule Verification
+                    </button>
+                    <button onclick="switchSimMode('cosine')" id="sim-tab-cosine" class="px-3 py-1.5 bg-slate-200 text-slate-700 hover:bg-slate-300 font-bold rounded-lg text-xs transition-all">
+                        Cosine Rule Check
+                    </button>
+                    <button onclick="switchSimMode('area')" id="sim-tab-area" class="px-3 py-1.5 bg-slate-200 text-slate-700 hover:bg-slate-300 font-bold rounded-lg text-xs transition-all">
+                        Area: ½ab sin C
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <!-- Interactive Canvas SVG -->
+                <div class="lg:col-span-7 bg-slate-950 p-4 rounded-2xl border-2 border-indigo-500/40 shadow-xl h-96 md:h-[420px] relative flex items-center justify-center overflow-hidden">
+                    <svg id="triangle-sim-svg" class="w-full h-full" viewBox="0 0 420 340"></svg>
+                    
+                    <div class="absolute bottom-3 left-3 bg-slate-900/90 border border-slate-700 px-3 py-1.5 rounded-xl text-[11px] text-slate-300 font-mono shadow flex items-center gap-2">
+                        <i class="fa-solid fa-hand-pointer text-indigo-400"></i>
+                        <span>Drag triangle vertices <strong class="text-indigo-400">A, B, C</strong> directly!</span>
+                    </div>
+                </div>
+
+                <!-- Live Readout & Controls -->
+                <div class="lg:col-span-5 bg-slate-900 text-white p-5 rounded-2xl border-2 border-indigo-500/40 shadow-xl space-y-4">
+                    <div class="border-b border-slate-800 pb-3 flex items-center justify-between">
+                        <span class="text-xs font-bold text-amber-400 uppercase tracking-wider" id="sim-title">Sine Rule Ratio Equality</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-bold border border-indigo-500/30">Verified Live</span>
+                    </div>
+
+                    <p class="text-xs text-slate-300 leading-relaxed" id="sim-description">
+                        The ratio of any side length to the sine of its opposite angle is constant for any triangle!
+                    </p>
+
+                    <!-- Dynamic Live Equations Readout -->
+                    <div class="grid grid-cols-1 gap-2 pt-1" id="sim-readouts">
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center flex flex-col items-center justify-center">
+                            <span class="text-[10px] text-slate-400 uppercase font-bold block mb-1" id="sim-label-1">Sine Ratios</span>
+                            <div class="text-xs font-mono text-indigo-300 space-y-1 w-full" id="sim-val-1">
+                                <!-- Rendered dynamically -->
+                            </div>
+                        </div>
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center flex flex-col items-center justify-center">
+                            <span class="text-[10px] text-slate-400 uppercase font-bold block mb-1" id="sim-label-2">Triangle Properties</span>
+                            <div class="text-xs font-mono text-amber-400 space-y-1 w-full" id="sim-val-2">
+                                <!-- Rendered dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-indigo-950/60 border border-indigo-500/30 rounded-xl text-indigo-200 text-[11px] leading-relaxed" id="sim-key-fact">
+                        <!-- Key fact rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 1: KEY RULES & DECISION MATRIX -->
+        <section class="bg-white rounded-2xl border-2 border-indigo-200 shadow-lg p-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-3 h-full bg-indigo-600"></div>
+            <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-700 text-xl font-black">1</div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Key Rules</h2>
+                        <p class="text-sm text-slate-500">Master standard triangle labeling, formula selection, and decision rules.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vocabulary Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs mb-8">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center hover:border-indigo-400 transition-all">
+                    <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-bold inline-flex items-center justify-center mb-1 text-[11px]"><i class="fa-solid fa-font"></i></span>
+                    <h4 class="font-bold text-slate-900">Labeling Rules</h4>
+                    <p class="text-[10.5px] text-slate-500 mt-0.5">Capital letters $(A,B,C)$ for angles. Lowercase $(a,b,c)$ for <strong>opposite</strong> sides.</p>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center hover:border-indigo-400 transition-all">
+                    <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-700 font-bold inline-flex items-center justify-center mb-1 text-[11px]"><i class="fa-solid fa-equals"></i></span>
+                    <h4 class="font-bold text-slate-900">The Sine Rule</h4>
+                    <p class="text-[10.5px] text-slate-500 mt-0.5">$\frac{a}{\sin A} = \frac{b}{\sin B} = \frac{c}{\sin C}$. Flip formula when finding missing angles!</p>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center hover:border-indigo-400 transition-all">
+                    <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-bold inline-flex items-center justify-center mb-1 text-[11px]"><i class="fa-solid fa-calculator"></i></span>
+                    <h4 class="font-bold text-slate-900">The Cosine Rule</h4>
+                    <p class="text-[10.5px] text-slate-500 mt-0.5">$a^2 = b^2 + c^2 - 2bc \cos A$. Rearrange to $\cos A = \frac{b^2 + c^2 - a^2}{2bc}$ for angles.</p>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center hover:border-indigo-400 transition-all">
+                    <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 font-bold inline-flex items-center justify-center mb-1 text-[11px]"><i class="fa-solid fa-draw-polygon"></i></span>
+                    <h4 class="font-bold text-slate-900">Area Formula</h4>
+                    <p class="text-[10.5px] text-slate-500 mt-0.5">$\text{Area} = \frac{1}{2} a b \sin C$, where $C$ is the angle <strong>wedged</strong> between sides $a$ and $b$.</p>
+                </div>
+            </div>
+
+            <!-- Interactive Decision Matrix Finder -->
+            <div class="bg-slate-900 text-white p-5 rounded-2xl border border-slate-800 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3 flex-wrap gap-2">
+                    <div>
+                        <h3 class="font-bold text-amber-300 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-compass text-amber-400"></i> Interactive Rule Finder: Which Formula Should I Use?
+                        </h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Select what information you have in your triangle to discover the required GCSE formula.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+                    <button onclick="selectDecision('opt1')" id="dec-opt1" class="p-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-left transition-all">
+                        <strong class="text-indigo-400 block mb-1">Condition 1</strong>
+                        <span class="text-slate-300 text-[11px]">2 side-angle opposite pairs (1 missing value).</span>
+                    </button>
+                    <button onclick="selectDecision('opt2')" id="dec-opt2" class="p-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-left transition-all">
+                        <strong class="text-amber-400 block mb-1">Condition 2</strong>
+                        <span class="text-slate-300 text-[11px]">2 sides + included wedged angle (finding 3rd side).</span>
+                    </button>
+                    <button onclick="selectDecision('opt3')" id="dec-opt3" class="p-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-left transition-all">
+                        <strong class="text-emerald-400 block mb-1">Condition 3</strong>
+                        <span class="text-slate-300 text-[11px]">All 3 side lengths known (finding any angle).</span>
+                    </button>
+                    <button onclick="selectDecision('opt4')" id="dec-opt4" class="p-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-left transition-all">
+                        <strong class="text-rose-400 block mb-1">Condition 4</strong>
+                        <span class="text-slate-300 text-[11px]">2 sides + non-included angle (finding 3rd side).</span>
+                    </button>
+                </div>
+
+                <div class="p-4 bg-slate-950 border border-slate-800 rounded-xl text-xs space-y-2" id="decision-result">
+                    <p class="font-bold text-amber-400 flex items-center gap-2">
+                        <i class="fa-solid fa-bullseye"></i> Click a condition above to see the rule recommendation.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: WORKED EXAMPLES -->
+        <section class="bg-white rounded-2xl border-2 border-teal-200 shadow-lg p-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-3 h-full bg-teal-600"></div>
+            <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center text-teal-700 text-xl font-black">2</div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Worked Examples</h2>
+                        <p class="text-sm text-slate-500">Follow these fully worked GCSE exam-style examples step-by-step before attempting exercises.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-8" id="worked-examples-container">
+                <!-- Dynamically rendered via JS -->
+            </div>
+        </section>
+
+        <!-- SECTION 3: RULE SELECTION & IDENTIFICATION CHECK -->
+        <section class="bg-white rounded-2xl border-2 border-amber-200 shadow-lg p-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-3 h-full bg-amber-500"></div>
+            <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-700 text-xl font-black">3</div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Rule Selection &amp; Identification</h2>
+                        <p class="text-sm text-slate-500">Select whether to apply the Sine Rule or Cosine Rule for each geometric scenario.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="identification-tasks-container">
+                <!-- Dynamically rendered via JS -->
+            </div>
+        </section>
+
+        <!-- SECTION 4: PROGRESS CHECK: TRIGONOMETRY EXERCISES -->
+        <section class="bg-white rounded-2xl border-2 border-indigo-200 shadow-lg p-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-3 h-full bg-indigo-600"></div>
+            <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-700 text-xl font-black">4</div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Progress Check</h2>
+                        <p class="text-sm text-slate-500">Calculate missing sides, angles, and areas. Round answers to 3 significant figures.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-8" id="calculated-questions-container">
+                <!-- Dynamically rendered via JS -->
+            </div>
+        </section>
+
+        <!-- SECTION 5: GCSE MATRIX -->
+        <section class="bg-white rounded-2xl border-2 border-purple-200 shadow-lg p-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-3 h-full bg-purple-600"></div>
+            <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-700 text-xl font-black">5</div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">GCSE Matrix</h2>
+                        <p class="text-sm text-slate-500">Tackle multi-step Higher Tier exam problems combining non-right trigonometry with parallelograms and circle segments.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-8" id="extension-container">
+                <!-- Dynamically rendered via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JAVASCRIPT ENGINE & INTERACTIVE CONTROLLERS -->
+    <script>
+        let scoreCount = 0;
+        const completedTasks = new Set();
+        const totalScore = 10;
+
+        // NOTIFICATION TOAST FEEDBACK
+        function showToast(title, message, type = "info") {
+            const toast = document.getElementById('notification-toast');
+            const toastTitle = document.getElementById('toast-title');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            if (!toast || !toastTitle || !toastMsg) return;
+
+            toastTitle.innerText = title;
+            toastMsg.innerText = message;
+
+            if (type === 'success') {
+                toast.className = toast.className.replace(/border-[a-z0-9-]+/, 'border-emerald-500');
+                if (toastIcon) toastIcon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-300"></i>';
+            } else if (type === 'error') {
+                toast.className = toast.className.replace(/border-[a-z0-9-]+/, 'border-rose-500');
+                if (toastIcon) toastIcon.innerHTML = '<i class="fa-solid fa-circle-xmark text-rose-300"></i>';
+            } else {
+                toast.className = toast.className.replace(/border-[a-z0-9-]+/, 'border-indigo-500');
+                if (toastIcon) toastIcon.innerHTML = '<i class="fa-solid fa-circle-info text-indigo-300"></i>';
+            }
+
+            toast.classList.remove('translate-x-full', 'opacity-0', 'pointer-events-none');
+
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0', 'pointer-events-none');
+            }, 3500);
+        }
+
+        // SCORE TRACKER
+        function incrementScore(key) {
+            if (completedTasks.has(key)) return;
+            completedTasks.add(key);
+            scoreCount++;
+
+            const scoreEl = document.getElementById('progress-score');
+            const fillEl = document.getElementById('progress-bar-fill');
+            const starsEl = document.getElementById('stars-count');
+
+            if (scoreEl) scoreEl.innerText = `${scoreCount} / ${totalScore} Completed`;
+            if (fillEl) fillEl.style.width = `${(scoreCount / totalScore) * 100}%`;
+            if (starsEl) starsEl.innerText = scoreCount * 10;
+        }
+
+        // SIMULATOR STATE
+        let activeSimMode = 'sine';
+        let pointA = { x: 120, y: 70 };
+        let pointB = { x: 330, y: 260 };
+        let pointC = { x: 80, y: 260 };
+        let draggedPoint = null;
+
+        function switchSimMode(mode) {
+            activeSimMode = mode;
+            ['sine', 'cosine', 'area'].forEach(m => {
+                const btn = document.getElementById(`sim-tab-${m}`);
+                if (btn) {
+                    btn.className = m === mode 
+                        ? "px-3 py-1.5 bg-indigo-600 text-white font-bold rounded-lg text-xs shadow transition-all"
+                        : "px-3 py-1.5 bg-slate-200 text-slate-700 hover:bg-slate-300 font-bold rounded-lg text-xs transition-all";
+                }
+            });
+
+            const title = document.getElementById('sim-title');
+            const desc = document.getElementById('sim-description');
+            const keyFact = document.getElementById('sim-key-fact');
+
+            if (mode === 'sine') {
+                if (title) title.innerText = "Sine Rule Ratio Equality";
+                if (desc) desc.innerText = "The ratio of side length to the sine of its opposite angle is constant for all three side-angle pairs.";
+                if (keyFact) keyFact.innerHTML = '<i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i> <strong>Key Rule:</strong> <b>a / sin A = b / sin B = c / sin C</b>. When finding missing angles, use <b>sin A / a = sin B / b</b>.';
+            } else if (mode === 'cosine') {
+                if (title) title.innerText = "Cosine Rule Side & Angle Check";
+                if (desc) desc.innerText = "The Cosine Rule generalizes Pythagoras' Theorem for non-right angled triangles.";
+                if (keyFact) keyFact.innerHTML = '<i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i> <strong>Key Rule:</strong> <b>a² = b² + c² - 2bc cos A</b>. Rearrange to <b>cos A = (b² + c² - a²) / (2bc)</b> when all 3 sides are known.';
+            } else if (mode === 'area') {
+                if (title) title.innerText = "Non-Right Triangle Area Formula";
+                if (desc) desc.innerText = "Calculate triangle area using two sides and the included (wedged) angle between them.";
+                if (keyFact) keyFact.innerHTML = '<i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i> <strong>Key Rule:</strong> <b>Area = ½ a b sin C</b>, where C is the included angle between sides a and b.';
+            }
+
+            renderSimulatorSVG();
+        }
+
+        function dist(p1, p2) {
+            return Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        }
+
+        function calculateAngle(p1, vertex, p2) {
+            const v1 = { x: p1.x - vertex.x, y: p1.y - vertex.y };
+            const v2 = { x: p2.x - vertex.x, y: p2.y - vertex.y };
+            const dot = v1.x * v2.x + v1.y * v2.y;
+            const m1 = Math.hypot(v1.x, v1.y);
+            const m2 = Math.hypot(v2.x, v2.y);
+            if (m1 * m2 === 0) return 0;
+            const cosAngle = Math.max(-1, Math.min(1, dot / (m1 * m2)));
+            return Math.acos(cosAngle) * (180 / Math.PI);
+        }
+
+        function renderSimulatorSVG() {
+            const svg = document.getElementById('triangle-sim-svg');
+            const label1 = document.getElementById('sim-label-1');
+            const label2 = document.getElementById('sim-label-2');
+            const val1 = document.getElementById('sim-val-1');
+            const val2 = document.getElementById('sim-val-2');
+
+            if (!svg) return;
+
+            // Side lengths (scaled to realistic cm units: 20px = 1 cm)
+            const pxScale = 20;
+            const sideC = (dist(pointA, pointB) / pxScale); // side c opposite C (between A and B) -> opposite angle C
+            const sideA = (dist(pointB, pointC) / pxScale); // side a opposite A (between B and C)
+            const sideB = (dist(pointC, pointA) / pxScale); // side b opposite B (between C and A)
+
+            const angleA = calculateAngle(pointB, pointA, pointC);
+            const angleB = calculateAngle(pointA, pointB, pointC);
+            const angleC = calculateAngle(pointA, pointC, pointB);
+
+            const radC = angleC * (Math.PI / 180);
+            const area = (0.5 * sideA * sideB * Math.sin(radC));
+
+            let svgHtml = `
+                <defs>
+                    <pattern id="simGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                        <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" stroke-width="1"/>
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#simGrid)"/>
+
+                <!-- Triangle Body -->
+                <polygon points="${pointA.x},${pointA.y} ${pointB.x},${pointB.y} ${pointC.x},${pointC.y}" fill="rgba(99, 102, 241, 0.12)" stroke="#6366f1" stroke-width="3"/>
+
+                <!-- Side Labels -->
+                <text x="${(pointB.x + pointC.x)/2}" y="${(pointB.y + pointC.y)/2 + 18}" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">a = ${sideA.toFixed(1)} cm</text>
+                <text x="${(pointC.x + pointA.x)/2 - 18}" y="${(pointC.y + pointA.y)/2}" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">b = ${sideB.toFixed(1)} cm</text>
+                <text x="${(pointA.x + pointB.x)/2 + 18}" y="${(pointA.y + pointB.y)/2}" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">c = ${sideC.toFixed(1)} cm</text>
+
+                <!-- Vertices & Angle Labels -->
+                <circle cx="${pointA.x}" cy="${pointA.y}" r="8" fill="#6366f1" stroke="#ffffff" stroke-width="2" class="draggable-point" id="drag-a"/>
+                <circle cx="${pointB.x}" cy="${pointB.y}" r="8" fill="#f59e0b" stroke="#ffffff" stroke-width="2" class="draggable-point" id="drag-b"/>
+                <circle cx="${pointC.x}" cy="${pointC.y}" r="8" fill="#10b981" stroke="#ffffff" stroke-width="2" class="draggable-point" id="drag-c"/>
+
+                <text x="${pointA.x}" y="${pointA.y - 12}" fill="#818cf8" font-size="13" font-weight="extrabold" text-anchor="middle">A (${angleA.toFixed(1)}°)</text>
+                <text x="${pointB.x + 12}" y="${pointB.y + 16}" fill="#fbbf24" font-size="13" font-weight="extrabold" text-anchor="middle">B (${angleB.toFixed(1)}°)</text>
+                <text x="${pointC.x - 12}" y="${pointC.y + 16}" fill="#34d399" font-size="13" font-weight="extrabold" text-anchor="middle">C (${angleC.toFixed(1)}°)</text>
+            `;
+
+            svg.innerHTML = svgHtml;
+
+            const ratioA = (sideA / Math.sin(angleA * Math.PI / 180)).toFixed(2);
+            const ratioB = (sideB / Math.sin(angleB * Math.PI / 180)).toFixed(2);
+            const ratioC = (sideC / Math.sin(angleC * Math.PI / 180)).toFixed(2);
+
+            if (activeSimMode === 'sine') {
+                if (label1) label1.innerText = "Sine Rule Ratios (a/sin A = b/sin B = c/sin C)";
+                if (val1) val1.innerHTML = `
+                    <div class="flex justify-around items-center text-xs font-bold text-indigo-400">
+                        <span>a/sin A = <strong>${ratioA}</strong></span>
+                        <span>b/sin B = <strong>${ratioB}</strong></span>
+                        <span>c/sin C = <strong>${ratioC}</strong></span>
+                    </div>
+                `;
+                if (label2) label2.innerText = "Angles & Sides Live";
+                if (val2) val2.innerHTML = `
+                    <div class="text-[11px] text-slate-300">A = ${angleA.toFixed(1)}°, B = ${angleB.toFixed(1)}°, C = ${angleC.toFixed(1)}°</div>
+                `;
+            } else if (activeSimMode === 'cosine') {
+                const lhsA2 = (sideA * sideA).toFixed(1);
+                const rhsA2 = (sideB * sideB + sideC * sideC - 2 * sideB * sideC * Math.cos(angleA * Math.PI / 180)).toFixed(1);
+
+                if (label1) label1.innerText = "Cosine Rule Check (a² = b² + c² - 2bc cos A)";
+                if (val1) val1.innerHTML = `
+                    <div class="text-xs text-amber-400 font-bold">
+                        a² = <strong>${lhsA2}</strong> &nbsp;|&nbsp; b² + c² - 2bc cos A = <strong>${rhsA2}</strong>
+                    </div>
+                `;
+                if (label2) label2.innerText = "Calculated cos A";
+                if (val2) val2.innerHTML = `
+                    <div class="text-xs text-indigo-300">cos(${angleA.toFixed(1)}°) = ${(Math.cos(angleA * Math.PI / 180)).toFixed(4)}</div>
+                `;
+            } else if (activeSimMode === 'area') {
+                if (label1) label1.innerText = "Area Calculation: ½ a b sin C";
+                if (val1) val1.innerHTML = `
+                    <div class="text-sm font-bold text-emerald-400">
+                        Area = ½ × ${sideA.toFixed(1)} × ${sideB.toFixed(1)} × sin(${angleC.toFixed(1)}°) = <strong>${area.toFixed(2)} cm²</strong>
+                    </div>
+                `;
+                if (label2) label2.innerText = "Wedged Angle C";
+                if (val2) val2.innerHTML = `
+                    <div class="text-xs text-indigo-300">Included Angle C = ${angleC.toFixed(1)}°</div>
+                `;
+            }
+        }
+
+        // DRAG CONTROLLER FOR SVG VERTICES
+        function initDragController() {
+            const svg = document.getElementById('triangle-sim-svg');
+            if (!svg) return;
+
+            function updateVertexFromCoords(clientX, clientY) {
+                if (!draggedPoint) return;
+                const rect = svg.getBoundingClientRect();
+                const mouseX = ((clientX - rect.left) / rect.width) * 420;
+                const mouseY = ((clientY - rect.top) / rect.height) * 340;
+
+                const clampedX = Math.max(30, Math.min(390, mouseX));
+                const clampedY = Math.max(30, Math.min(310, mouseY));
+
+                if (draggedPoint === 'a') { pointA.x = clampedX; pointA.y = clampedY; }
+                else if (draggedPoint === 'b') { pointB.x = clampedX; pointB.y = clampedY; }
+                else if (draggedPoint === 'c') { pointC.x = clampedX; pointC.y = clampedY; }
+
+                renderSimulatorSVG();
+            }
+
+            svg.addEventListener('mousedown', (e) => {
+                const rect = svg.getBoundingClientRect();
+                const mx = ((e.clientX - rect.left) / rect.width) * 420;
+                const my = ((e.clientY - rect.top) / rect.height) * 340;
+
+                if (Math.hypot(mx - pointA.x, my - pointA.y) < 20) draggedPoint = 'a';
+                else if (Math.hypot(mx - pointB.x, my - pointB.y) < 20) draggedPoint = 'b';
+                else if (Math.hypot(mx - pointC.x, my - pointC.y) < 20) draggedPoint = 'c';
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (draggedPoint) updateVertexFromCoords(e.clientX, e.clientY);
+            });
+
+            window.addEventListener('mouseup', () => { draggedPoint = null; });
+
+            svg.addEventListener('touchstart', (e) => {
+                if (e.touches.length > 0) {
+                    const rect = svg.getBoundingClientRect();
+                    const mx = ((e.touches[0].clientX - rect.left) / rect.width) * 420;
+                    const my = ((e.touches[0].clientY - rect.top) / rect.height) * 340;
+
+                    if (Math.hypot(mx - pointA.x, my - pointA.y) < 25) draggedPoint = 'a';
+                    else if (Math.hypot(mx - pointB.x, my - pointB.y) < 25) draggedPoint = 'b';
+                    else if (Math.hypot(mx - pointC.x, my - pointC.y) < 25) draggedPoint = 'c';
+                }
+            }, { passive: true });
+
+            window.addEventListener('touchmove', (e) => {
+                if (draggedPoint && e.touches.length > 0) {
+                    updateVertexFromCoords(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+
+            window.addEventListener('touchend', () => { draggedPoint = null; });
+        }
+
+        function selectDecision(opt) {
+            const res = document.getElementById('decision-result');
+            if (!res) return;
+
+            ['opt1', 'opt2', 'opt3', 'opt4'].forEach(o => {
+                const btn = document.getElementById(`dec-${o}`);
+                if (btn) {
+                    btn.className = o === opt 
+                        ? "p-3 bg-indigo-950 border-2 border-indigo-500 rounded-xl text-left transition-all shadow-lg"
+                        : "p-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-left transition-all";
+                }
+            });
+
+            if (opt === 'opt1') {
+                res.innerHTML = `
+                    <p class="font-bold text-indigo-400 text-sm mb-1"><i class="fa-solid fa-check-circle"></i> Use the Sine Rule:</p>
+                    <p class="text-slate-300">$$\\frac{a}{\\sin A} = \\frac{b}{\\sin B}$$</p>
+                    <p class="text-slate-400 text-[11px] mt-1">If finding a missing angle, invert to $\\frac{\\sin A}{a} = \\frac{\\sin B}{b}$.</p>
+                `;
+            } else if (opt === 'opt2') {
+                res.innerHTML = `
+                    <p class="font-bold text-amber-400 text-sm mb-1"><i class="fa-solid fa-check-circle"></i> Use the Cosine Rule for Sides:</p>
+                    <p class="text-slate-300">$$a^2 = b^2 + c^2 - 2bc \\cos A$$</p>
+                    <p class="text-slate-400 text-[11px] mt-1">Angle $A$ must be the wedged angle directly opposite missing side $a$.</p>
+                `;
+            } else if (opt === 'opt3') {
+                res.innerHTML = `
+                    <p class="font-bold text-emerald-400 text-sm mb-1"><i class="fa-solid fa-check-circle"></i> Use the Rearranged Cosine Rule for Angles:</p>
+                    <p class="text-slate-300">$$\\cos A = \\frac{b^2 + c^2 - a^2}{2bc}$$</p>
+                    <p class="text-slate-400 text-[11px] mt-1">Subtract $a^2$ (the side opposite the target angle $A$).</p>
+                `;
+            } else if (opt === 'opt4') {
+                res.innerHTML = `
+                    <p class="font-bold text-rose-400 text-sm mb-1"><i class="fa-solid fa-check-circle"></i> Use the Sine Rule Twice (2-Step Path):</p>
+                    <p class="text-slate-300">1. Find 2nd angle using $\\frac{\\sin A}{a} = \\frac{\\sin B}{b}$.<br>2. Find 3rd angle using $180^\\circ - A - B$.<br>3. Calculate side using Sine Rule.</p>
+                `;
+            }
+
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise([res]);
+            }
+        }
+
+        // WORKED EXAMPLES DATA & RENDERER
+        const workedExamplesData = [
+            {
+                id: 'we1',
+                title: 'Worked Example 1: Finding Missing Side using Sine Rule',
+                problem: 'In triangle $ABC$, $A = 42^\\circ$, $B = 82^\\circ$, and side $b = 11.5\\text{ cm}$. Calculate the length of side $a$ to 3 significant figures.',
+                svg: `
+                    <svg class="w-full h-full max-h-[260px]" viewBox="0 0 280 200" preserveAspectRatio="xMidYMid meet">
+                        <rect width="100%" height="100%" fill="#0f172a"/>
+                        <polygon points="40,160 220,160 100,40" fill="rgba(99,102,241,0.1)" stroke="#6366f1" stroke-width="2.5"/>
+                        <text x="30" y="175" fill="#cbd5e1" font-size="12" font-weight="bold">A (42°)</text>
+                        <text x="228" y="175" fill="#cbd5e1" font-size="12" font-weight="bold">B (82°)</text>
+                        <text x="95" y="28" fill="#cbd5e1" font-size="12" font-weight="bold">C</text>
+                        <text x="55" y="95" fill="#38bdf8" font-size="12" font-weight="bold">b = 11.5 cm</text>
+                        <text x="170" y="95" fill="#f59e0b" font-size="12" font-weight="bold">a = ?</text>
+                    </svg>
+                `,
+                steps: [
+                    {
+                        stepNum: 'Step 1',
+                        title: 'Set up Sine Rule Equation',
+                        text: '$$\\frac{a}{\\sin A} = \\frac{b}{\\sin B} \\implies \\frac{a}{\\sin 42^\\circ} = \\frac{11.5}{\\sin 82^\\circ}.$$',
+                        reason: 'Pair side a with opposite angle 42° and side b (11.5) with opposite angle 82°'
+                    },
+                    {
+                        stepNum: 'Step 2',
+                        title: 'Rearrange and Calculate',
+                        text: '$$a = \\frac{11.5 \\times \\sin 42^\\circ}{\\sin 82^\\circ} = \\frac{11.5 \\times 0.66913}{0.99027} = 7.7711\\dots \\approx 7.77\\text{ cm}.$$',
+                        reason: 'Multiply both sides by sin(42°) and round to 3 significant figures'
+                    }
+                ]
+            },
+            {
+                id: 'we2',
+                title: 'Worked Example 2: Finding Missing Angle using Cosine Rule',
+                problem: 'A triangle has side lengths $a = 7\\text{ cm}$, $b = 9\\text{ cm}$, and $c = 5\\text{ cm}$. Calculate the size of angle $A$ to 1 decimal place.',
+                svg: `
+                    <svg class="w-full h-full max-h-[260px]" viewBox="0 0 280 200" preserveAspectRatio="xMidYMid meet">
+                        <rect width="100%" height="100%" fill="#0f172a"/>
+                        <polygon points="40,160 230,160 110,50" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="2.5"/>
+                        <text x="25" y="175" fill="#cbd5e1" font-size="12" font-weight="bold">A (θ?)</text>
+                        <text x="238" y="175" fill="#cbd5e1" font-size="12" font-weight="bold">B</text>
+                        <text x="105" y="38" fill="#cbd5e1" font-size="12" font-weight="bold">C</text>
+                        <text x="60" y="100" fill="#38bdf8" font-size="12" font-weight="bold">b = 9 cm</text>
+                        <text x="180" y="100" fill="#f59e0b" font-size="12" font-weight="bold">a = 7 cm</text>
+                        <text x="130" y="180" fill="#34d399" font-size="12" font-weight="bold">c = 5 cm</text>
+                    </svg>
+                `,
+                steps: [
+                    {
+                        stepNum: 'Step 1',
+                        title: 'Substitute into Cosine Angle Formula',
+                        text: '$$\\cos A = \\frac{b^2 + c^2 - a^2}{2bc} = \\frac{9^2 + 5^2 - 7^2}{2 \\times 9 \\times 5}.$$',
+                        reason: 'Subtract a² (7²) because side a is opposite target angle A'
+                    },
+                    {
+                        stepNum: 'Step 2',
+                        title: 'Evaluate Numerator & Denominator',
+                        text: '$$\\cos A = \\frac{81 + 25 - 49}{90} = \\frac{57}{90} = 0.6333\\dots$$',
+                        reason: 'Simplify numerator (57) and denominator (90)'
+                    },
+                    {
+                        stepNum: 'Step 3',
+                        title: 'Take Inverse Cosine',
+                        text: '$$A = \\cos^{-1}(0.6333\\dots) = 50.703...^\\circ \\approx 50.7^\\circ.$$',
+                        reason: 'Use inverse cosine on calculator to find angle A'
+                    }
+                ]
+            }
+        ];
+
+        function renderWorkedExamples() {
+            const container = document.getElementById('worked-examples-container');
+            if (!container) return;
+
+            let html = '';
+            workedExamplesData.forEach((we, idx) => {
+                html += `
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                            <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-teal-600 text-white font-black text-xs flex items-center justify-center">${idx + 1}</span>
+                                ${we.title}
+                            </h3>
+                            <span class="text-xs font-bold text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-lg">Model Answer Breakdown</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                            <div class="md:col-span-5 bg-slate-950 p-3 rounded-xl border border-slate-800 h-64 md:h-72 flex items-center justify-center shadow-inner overflow-hidden">
+                                ${we.svg}
+                            </div>
+                            <div class="md:col-span-7 space-y-4">
+                                <div class="p-3.5 bg-white rounded-xl border border-slate-200 text-xs text-slate-800 leading-relaxed font-medium">
+                                    <strong class="text-teal-800 font-bold block mb-1">Problem Statement:</strong>
+                                    ${we.problem}
+                                </div>
+
+                                <div class="space-y-2">
+                                    ${we.steps.map((st) => `
+                                        <div class="bg-teal-50/60 border border-teal-200 rounded-xl p-3 text-xs space-y-1">
+                                            <div class="flex items-center justify-between font-bold text-teal-950">
+                                                <span><i class="fa-solid fa-arrow-right text-teal-600 mr-1"></i> ${st.stepNum}: ${st.title}</span>
+                                            </div>
+                                            <div class="text-slate-800 pt-0.5">${st.text}</div>
+                                            <div class="text-[10.5px] font-bold text-teal-800 bg-teal-100/70 px-2 py-0.5 rounded border border-teal-200/60 inline-block mt-1">
+                                                <i class="fa-solid fa-quote-left mr-1"></i> GCSE Mark Note: "${st.reason}"
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        const idTasksData = [
+            {
+                id: 'id1',
+                title: 'Task A: Triangle Rule Selection',
+                correctRule: 'sine',
+                svg: `
+                    <svg class="w-full h-full max-h-[240px]" viewBox="0 0 280 190" preserveAspectRatio="xMidYMid meet">
+                        <rect width="100%" height="100%" fill="#0f172a"/>
+                        <polygon points="40,150 220,150 110,40" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="2.5"/>
+                        <text x="25" y="165" fill="#38bdf8" font-size="12" font-weight="bold">70°</text>
+                        <text x="228" y="165" fill="#38bdf8" font-size="12" font-weight="bold">θ = ?</text>
+                        <text x="60" y="90" fill="#38bdf8" font-size="12" font-weight="bold">8 cm</text>
+                        <text x="175" y="90" fill="#f59e0b" font-size="12" font-weight="bold">10 cm</text>
+                    </svg>
+                `,
+                explanation: 'We have two opposite angle-side pairs ($8\\text{ cm} \\leftrightarrow \\theta$ and $10\\text{ cm} \\leftrightarrow 70^\\circ$). Use the **Sine Rule**!'
+            },
+            {
+                id: 'id2',
+                title: 'Task B: Triangle Rule Selection',
+                correctRule: 'cosine',
+                svg: `
+                    <svg class="w-full h-full max-h-[240px]" viewBox="0 0 280 190" preserveAspectRatio="xMidYMid meet">
+                        <rect width="100%" height="100%" fill="#0f172a"/>
+                        <polygon points="40,150 230,150 120,45" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="2.5"/>
+                        <text x="110" y="30" fill="#38bdf8" font-size="12" font-weight="bold">115°</text>
+                        <text x="60" y="95" fill="#38bdf8" font-size="12" font-weight="bold">12 cm</text>
+                        <text x="180" y="95" fill="#38bdf8" font-size="12" font-weight="bold">15 cm</text>
+                        <text x="130" y="170" fill="#f59e0b" font-size="12" font-weight="bold">x = ?</text>
+                    </svg>
+                `,
+                explanation: 'We have two sides ($12\\text{ cm}, 15\\text{ cm}$) and the wedged included angle ($115^\\circ$) finding side $x$. Use the **Cosine Rule**!'
+            }
+        ];
+
+        function renderIdentificationTasks() {
+            const container = document.getElementById('identification-tasks-container');
+            if (!container) return;
+
+            let html = '';
+            idTasksData.forEach((task, idx) => {
+                html += `
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 shadow-sm space-y-4" id="id-card-${task.id}">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                            <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-amber-500 text-white font-black text-xs flex items-center justify-center">${idx + 1}</span>
+                                ${task.title}
+                            </h3>
+                            <span class="text-xs font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md">
+                                Core Check
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                            <div class="sm:col-span-6 bg-slate-950 p-2 rounded-xl border border-slate-800 h-60 md:h-64 flex items-center justify-center overflow-hidden">
+                                ${task.svg}
+                            </div>
+                            <div class="sm:col-span-6 space-y-3 text-xs">
+                                <span class="font-bold text-slate-700 block">Select Which Rule Applies:</span>
+                                <div class="space-y-2">
+                                    <label class="flex items-center gap-2 p-2 bg-white rounded-lg border border-slate-200 cursor-pointer">
+                                        <input type="radio" name="rule-${task.id}" value="sine" class="accent-amber-500">
+                                        <span class="font-bold text-slate-800">Sine Rule</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 p-2 bg-white rounded-lg border border-slate-200 cursor-pointer">
+                                        <input type="radio" name="rule-${task.id}" value="cosine" class="accent-amber-500">
+                                        <span class="font-bold text-slate-800">Cosine Rule</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+                            <button onclick="checkIdentificationTask('${task.id}')" class="px-4 py-1.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-lg text-xs shadow transition-colors flex items-center gap-1">
+                                <i class="fa-solid fa-check"></i> Check Selection
+                            </button>
+                        </div>
+
+                        <div id="sol-${task.id}" class="hidden p-3 bg-amber-50 border border-amber-300 rounded-xl text-xs text-amber-950 font-mono">
+                            <p class="font-bold text-amber-900 mb-1"><i class="fa-solid fa-lightbulb text-amber-600"></i> Rule Explanation:</p>
+                            <p id="tex-${task.id}">${task.explanation}</p>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function checkIdentificationTask(taskId) {
+            const task = idTasksData.find(t => t.id === taskId);
+            if (!task) return;
+
+            const selected = document.querySelector(`input[name="rule-${taskId}"]:checked`);
+            const card = document.getElementById(`id-card-${taskId}`);
+            const sol = document.getElementById(`sol-${taskId}`);
+
+            if (!selected) {
+                showToast("Selection Needed", "Please choose Sine Rule or Cosine Rule.", "info");
+                return;
+            }
+
+            const isCorrect = selected.value === task.correctRule;
+
+            if (isCorrect) {
+                if (card) card.className = "bg-emerald-50/70 border-2 border-emerald-500 rounded-2xl p-5 shadow-sm space-y-4";
+                incrementScore(`id-${taskId}`);
+                showToast("Correct!", "You picked the optimal trigonometry rule.", "success");
+            } else {
+                if (card) card.className = "bg-rose-50/70 border-2 border-rose-500 rounded-2xl p-5 shadow-sm space-y-4";
+                showToast("Not Quite", "Review the rule explanation below.", "error");
+            }
+
+            if (sol) {
+                sol.classList.remove('hidden');
+                if (window.MathJax && window.MathJax.typesetPromise) MathJax.typesetPromise([sol]);
+            }
+        }
+
+        const calculatedQuestionsData = [
+            {
+                id: 'q1',
+                title: 'Question 1: Sine Rule for Missing Side',
+                description: 'In triangle $ABC$, $A = 85^\\circ$, $B = 40^\\circ$, and side $b = 15\\text{ cm}$. Calculate side length $a$ to 3 significant figures.',
+                correctVal: 23.2,
+                svg: `
+                    <svg class="w-full h-full max-h-[260px]" viewBox="0 0 270 190" preserveAspectRatio="xMidYMid meet">
+                        <rect width="100%" height="100%" fill="#0f172a"/>
+                        <polygon points="30,150 230,150 90,40" fill="rgba(99,102,241,0.08)" stroke="#6366f1" stroke-width="2"/>
+                        <text x="25" y="165" fill="#cbd5e1" font-size="11" font-weight="bold">85°</text>
+                        <text x="235" y="165" fill="#cbd5e1" font-size="11" font-weight="bold">40°</text>
+                        <text x="48" y="90" fill="#38bdf8" font-size="11" font-weight="bold">b = 15 cm</text>
+                        <text x="165" y="90" fill="#f59e0b" font-size="11" font-weight="bold">a = ?</text>
+                    </svg>
+                `,
+                solutionTex: '$$\\frac{a}{\\sin 85^\\circ} = \\frac{15}{\\sin 40^\\circ} \\implies a = \\frac{15 \\times \\sin 85^\\circ}{\\sin 40^\\circ} = \\frac{14.9429}{0.64279} = 23.247... \\approx 23.2\\text{ cm}.$$'
+            },
+            {
+                id: 'q2',
+                title: 'Question 2: Cosine Rule for Missing Side',
+                description: 'A triangle has sides $b = 7\\text{ cm}$ and $c = 8\\text{ cm}$ wedging an included angle $A = 47^\\circ$. Calculate side length $a$ to 3 significant figures.',
+                correctVal: 6.05,
+                svg: `
+                    <svg class="w-full h-full max-h-[260px]" viewBox="0 0 270 190" preserveAspectRatio="xMidYMid meet">
+                        <rect width="100%" height="100%" fill="#0f172a"/>
+                        <polygon points="30,150 220,150 110,45" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="2"/>
+                        <text x="25" y="165" fill="#cbd5e1" font-size="11" font-weight="bold">47°</text>
+                        <text x="50" y="90" fill="#38bdf8" font-size="11" font-weight="bold">b = 7 cm</text>
+                        <text x="120" y="165" fill="#38bdf8" font-size="11" font-weight="bold">c = 8 cm</text>
+                        <text x="170" y="90" fill="#f59e0b" font-size="11" font-weight="bold">a = ?</text>
+                    </svg>
+                `,
+                solutionTex: '$$a^2 = 7^2 + 8^2 - 2(7)(8)\\cos 47^\\circ = 49 + 64 - 112(0.68199) = 113 - 76.383 = 36.617.$$ $$a = \\sqrt{36.617} = 6.051\\dots \\approx 6.05\\text{ cm}.$$'
+            },
+            {
+                id: 'q3',
+                title: 'Question 3: Cosine Rule for Missing Angle',
+                description: 'A triangle has sides $a = 4\\text{ cm}$, $b = 7\\text{ cm}$, and $c = 9\\text{ cm}$. Calculate angle $A$ opposite side $a$ to 3 significant figures.',
+                correctVal: 25.2,
+                svg: `
+                    <svg class="w-full h-full max-h-[260px]" viewBox="0 0 270 190" preserveAspectRatio="xMidYMid meet">
+                        <rect width="100%" height="100%" fill="#0f172a"/>
+                        <polygon points="30,150 230,150 120,50" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="2"/>
+                        <text x="22" y="165" fill="#38bdf8" font-size="11" font-weight="bold">A (θ?)</text>
+                        <text x="60" y="95" fill="#38bdf8" font-size="11" font-weight="bold">b = 7 cm</text>
+                        <text x="175" y="95" fill="#38bdf8" font-size="11" font-weight="bold">a = 4 cm</text>
+                        <text x="120" y="165" fill="#38bdf8" font-size="11" font-weight="bold">c = 9 cm</text>
+                    </svg>
+                `,
+                solutionTex: '$$\\cos A = \\frac{7^2 + 9^2 - 4^2}{2(7)(9)} = \\frac{49 + 81 - 16}{126} = \\frac{114}{126} = 0.90476.$$ $$A = \\cos^{-1}(0.90476) = 25.208...^\\circ \\approx 25.2^\\circ.$$'
+            },
+            {
+                id: 'q4',
+                title: 'Question 4: Non-Right Triangle Area',
+                description: 'Calculate the area of a triangle with side lengths $a = 7\\text{ cm}$ and $b = 9\\text{ cm}$ with wedged angle $C = 59^\\circ$. Round to 3 significant figures.',
+                correctVal: 27.0,
+                svg: `
+                    <svg class="w-full h-full max-h-[260px]" viewBox="0 0 270 190" preserveAspectRatio="xMidYMid meet">
+                        <rect width="100%" height="100%" fill="#0f172a"/>
+                        <polygon points="30,150 220,150 110,40" fill="rgba(168,85,247,0.08)" stroke="#a855f7" stroke-width="2"/>
+                        <text x="100" y="32" fill="#cbd5e1" font-size="11" font-weight="bold">C (59°)</text>
+                        <text x="50" y="90" fill="#38bdf8" font-size="11" font-weight="bold">b = 7 cm</text>
+                        <text x="170" y="90" fill="#38bdf8" font-size="11" font-weight="bold">a = 9 cm</text>
+                        <text x="110" y="110" fill="#a855f7" font-size="12" font-weight="bold">Area = ?</text>
+                    </svg>
+                `,
+                solutionTex: '$$\\text{Area} = \\frac{1}{2} a b \\sin C = \\frac{1}{2} \\times 9 \\times 7 \\times \\sin 59^\\circ = 31.5 \\times 0.85717 = 26.999... \\approx 27.0\\text{ cm}^2.$$'
+            }
+        ];
+
+        function renderCalculatedQuestions() {
+            const container = document.getElementById('calculated-questions-container');
+            if (!container) return;
+
+            let html = '';
+            calculatedQuestionsData.forEach((q, idx) => {
+                html += `
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 shadow-sm space-y-5" id="calc-card-${q.id}">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-3 flex-wrap gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-black flex items-center justify-center text-xs shadow">${idx + 1}</span>
+                                <h3 class="text-base font-bold text-slate-900">${q.title}</h3>
+                            </div>
+                            <button onclick="checkCalculatedQuestion('${q.id}')" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg text-xs shadow transition-colors flex items-center gap-1">
+                                <i class="fa-solid fa-check"></i> Mark Answer
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                            <div class="md:col-span-5 bg-slate-950 p-3 rounded-xl border border-slate-800 h-64 md:h-72 flex items-center justify-center relative shadow-inner overflow-hidden">
+                                ${q.svg}
+                            </div>
+                            <div class="md:col-span-7 space-y-4">
+                                <p class="text-xs text-slate-700 font-medium leading-relaxed">${q.description}</p>
+                                
+                                <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-3">
+                                    <div class="flex items-center gap-2">
+                                        <label class="text-xs font-bold text-slate-900">Calculated Value =</label>
+                                        <input type="number" step="0.1" id="calc-input-${q.id}" placeholder="" class="w-36 px-3 py-1.5 border-2 border-slate-300 rounded-lg text-xs font-bold text-slate-900 bg-white focus:border-indigo-500 focus:outline-none">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="sol-calc-${q.id}" class="hidden p-4 bg-indigo-50 border-2 border-indigo-300 rounded-xl text-xs text-indigo-950 font-mono space-y-2">
+                            <p class="font-bold text-indigo-900 flex items-center gap-1.5 text-sm">
+                                <i class="fa-solid fa-graduation-cap text-indigo-600"></i> Model GCSE Solution &amp; Mark Scheme:
+                            </p>
+                            <div class="text-[11.5px] leading-relaxed text-slate-800" id="tex-calc-${q.id}">${q.solutionTex}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function checkCalculatedQuestion(qId) {
+            const q = calculatedQuestionsData.find(item => item.id === qId);
+            if (!q) return;
+
+            const inputEl = document.getElementById(`calc-input-${qId}`);
+            const userVal = inputEl ? parseFloat(inputEl.value) : NaN;
+            const card = document.getElementById(`calc-card-${qId}`);
+            const sol = document.getElementById(`sol-calc-${qId}`);
+
+            const isCorrect = Math.abs(userVal - q.correctVal) < 0.2;
+
+            if (isCorrect) {
+                if (card) card.className = "bg-emerald-50/70 border-2 border-emerald-500 rounded-2xl p-5 shadow-sm space-y-5";
+                incrementScore(`calc-${qId}`);
+                showToast("Awesome Job!", "Correct calculation.", "success");
+            } else {
+                if (card) card.className = "bg-rose-50/70 border-2 border-rose-500 rounded-2xl p-5 shadow-sm space-y-5";
+                showToast("Not Quite", "Review the step-by-step solution below.", "error");
+            }
+
+            if (sol) {
+                sol.classList.remove('hidden');
+                if (window.MathJax && window.MathJax.typesetPromise) MathJax.typesetPromise([sol]);
+            }
+        }
+
+        const extensionData = [
+            {
+                id: 'ext1',
+                title: 'Matrix Problem 1: Parallelogram Area Split into Triangles',
+                description: '$ABCD$ is a parallelogram where diagonal $AC = 9\\text{ cm}$, side $DC = 11\\text{ cm}$, and angle $\\angle DAC = 100^\\circ$. Calculate the total area of parallelogram $ABCD$ to 3 significant figures.',
+                correctVal: 43.9,
+                svg: `
+                    <svg class="w-full h-full max-h-[260px]" viewBox="0 0 270 190" preserveAspectRatio="xMidYMid meet">
+                        <rect width="100%" height="100%" fill="#0f172a"/>
+                        <polygon points="40,140 150,140 230,50 120,50" fill="rgba(168,85,247,0.12)" stroke="#a855f7" stroke-width="2"/>
+                        <line x1="120" y1="50" x2="150" y2="140" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3,3"/>
+                        <text x="110" y="42" fill="#cbd5e1" font-size="11" font-weight="bold">A (100°)</text>
+                        <text x="238" y="48" fill="#cbd5e1" font-size="11" font-weight="bold">B</text>
+                        <text x="155" y="152" fill="#cbd5e1" font-size="11" font-weight="bold">C</text>
+                        <text x="26" y="152" fill="#cbd5e1" font-size="11" font-weight="bold">D</text>
+                        <text x="120" y="95" fill="#f59e0b" font-size="10" font-weight="bold">AC = 9 cm</text>
+                        <text x="80" y="155" fill="#38bdf8" font-size="10" font-weight="bold">DC = 11 cm</text>
+                    </svg>
+                `,
+                solutionTex: '$$\\text{In } \\Delta ADC\\text{: } \\frac{\\sin D}{9} = \\frac{\\sin 100^\\circ}{11} \\implies D = \\sin^{-1}\\left(\\frac{9 \\sin 100^\\circ}{11}\\right) = 53.68^\\circ.$$ $$\\angle ACD = 180^\\circ - 100^\\circ - 53.68^\\circ = 26.32^\\circ.$$ $$\\text{Area of } \\Delta ADC = \\frac{1}{2} (9)(11)\\sin(26.32^\\circ) = 21.945\\text{ cm}^2.$$ $$\\text{Total Area } ABCD = 2 \\times 21.945 = 43.89 \\approx 43.9\\text{ cm}^2.$$'
+            },
+            {
+                id: 'ext2',
+                title: 'Matrix Problem 2: Circle Segment Area',
+                description: '$OAB$ is a sector of a circle with radius $r = 10\\text{ cm}$ and central angle $\\angle AOB = 70^\\circ$. Calculate the area of the shaded segment bounded by chord $AB$ to 3 significant figures.',
+                correctVal: 14.1,
+                svg: `
+                    <svg class="w-full h-full max-h-[260px]" viewBox="0 0 270 190" preserveAspectRatio="xMidYMid meet">
+                        <rect width="100%" height="100%" fill="#0f172a"/>
+                        <path d="M 40,150 L 220,150 A 180 180 0 0 0 160,30 Z" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="2"/>
+                        <path d="M 220,150 A 180 180 0 0 0 160,30 L 220,150 Z" fill="rgba(245,158,11,0.4)" stroke="#f59e0b" stroke-width="2"/>
+                        <text x="24" y="158" fill="#cbd5e1" font-size="11" font-weight="bold">O (70°)</text>
+                        <text x="228" y="155" fill="#cbd5e1" font-size="11" font-weight="bold">A</text>
+                        <text x="165" y="24" fill="#cbd5e1" font-size="11" font-weight="bold">B</text>
+                        <text x="120" y="162" fill="#38bdf8" font-size="10" font-weight="bold">10 cm</text>
+                    </svg>
+                `,
+                solutionTex: '$$\\text{Area of Sector} = \\frac{70}{360} \\times \\pi \\times 10^2 = 61.086\\text{ cm}^2.$$ $$\\text{Area of Triangle } OAB = \\frac{1}{2} \\times 10^2 \\times \\sin 70^\\circ = 46.985\\text{ cm}^2.$$ $$\\text{Area of Segment} = 61.086 - 46.985 = 14.101 \\approx 14.1\\text{ cm}^2.$$'
+            },
+            {
+                id: 'ext3',
+                title: 'Matrix Problem 3: Compound Right & Non-Right Triangles',
+                description: 'In shape $PQRS$, $S = 90^\\circ$, $PS = 8\\text{ cm}$, $PQ = 14\\text{ cm}$, $SR \\parallel PQ$, and $\\angle PRx = 62^\\circ$ (where line $SR$ extends). Calculate length $QR$ to 3 significant figures.',
+                correctVal: 12.6,
+                svg: `
+                    <svg class="w-full h-full max-h-[260px]" viewBox="0 0 270 190" preserveAspectRatio="xMidYMid meet">
+                        <rect width="100%" height="100%" fill="#0f172a"/>
+                        <polygon points="40,150 40,50 220,50 140,150" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="2"/>
+                        <line x1="40" y1="50" x2="140" y2="150" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3,3"/>
+                        <text x="24" y="52" fill="#cbd5e1" font-size="11" font-weight="bold">P</text>
+                        <text x="228" y="52" fill="#cbd5e1" font-size="11" font-weight="bold">Q (14cm)</text>
+                        <text x="148" y="158" fill="#cbd5e1" font-size="11" font-weight="bold">R (62°)</text>
+                        <text x="24" y="158" fill="#cbd5e1" font-size="11" font-weight="bold">S</text>
+                        <text x="20" y="100" fill="#38bdf8" font-size="10" font-weight="bold">8 cm</text>
+                    </svg>
+                `,
+                solutionTex: '$$\\text{In right } \\Delta PSR\\text{: } PR = \\frac{8}{\\sin 62^\\circ} = 9.0607\\text{ cm}.$$ $$\\text{Since } PQ \\parallel SR, \\angle QPR = 62^\\circ \\text{ (alternate angles)}.$$ $$\\text{In } \\Delta PQR\\text{: } QR^2 = 14^2 + 9.0607^2 - 2(14)(9.0607)\\cos 62^\\circ = 196 + 82.097 - 119.10 = 158.99.$$ $$QR = \\sqrt{158.99} = 12.609 \\approx 12.6\\text{ cm}.$$'
+            },
+            {
+                id: 'ext4',
+                title: 'Matrix Problem 4: Three-Sided Cosine Rule & Angle',
+                description: 'A triangle has sides $4.6\\text{ cm}$, $12\\text{ cm}$, and $15\\text{ cm}$. Calculate the largest angle $\\theta$ (opposite the $15\\text{ cm}$ side) to 1 decimal place.',
+                correctVal: 122.8,
+                svg: `
+                    <svg class="w-full h-full max-h-[260px]" viewBox="0 0 270 190" preserveAspectRatio="xMidYMid meet">
+                        <rect width="100%" height="100%" fill="#0f172a"/>
+                        <polygon points="30,140 230,140 100,50" fill="rgba(239,68,68,0.08)" stroke="#ef4444" stroke-width="2"/>
+                        <text x="95" y="42" fill="#38bdf8" font-size="11" font-weight="bold">θ = ?</text>
+                        <text x="50" y="90" fill="#38bdf8" font-size="10" font-weight="bold">4.6 cm</text>
+                        <text x="170" y="90" fill="#38bdf8" font-size="10" font-weight="bold">12 cm</text>
+                        <text x="120" y="155" fill="#f59e0b" font-size="11" font-weight="bold">15 cm</text>
+                    </svg>
+                `,
+                solutionTex: '$$\\cos\\theta = \\frac{4.6^2 + 12^2 - 15^2}{2(4.6)(12)} = \\frac{21.16 + 144 - 225}{110.4} = \\frac{-59.84}{110.4} = -0.542029.$$ $$\\theta = \\cos^{-1}(-0.542029) = 122.82...^\\circ \\approx 122.8^\\circ.$$'
+            }
+        ];
+
+        function renderExtensions() {
+            const container = document.getElementById('extension-container');
+            if (!container) return;
+
+            let html = '';
+            extensionData.forEach((ext, idx) => {
+                html += `
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 shadow-sm space-y-4" id="ext-card-${ext.id}">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                            <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-purple-600 text-white font-black text-xs flex items-center justify-center">${idx + 1}</span>
+                                ${ext.title}
+                            </h3>
+                            <button onclick="checkExtension('${ext.id}')" class="px-4 py-1.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-lg text-xs shadow transition-colors flex items-center gap-1">
+                                <i class="fa-solid fa-check"></i> Check Answer
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                            <div class="md:col-span-5 bg-slate-950 p-3 rounded-xl border border-slate-800 h-64 md:h-72 flex items-center justify-center relative shadow-inner overflow-hidden">
+                                ${ext.svg}
+                            </div>
+                            <div class="md:col-span-7 space-y-4">
+                                <p class="text-xs text-slate-700 font-medium leading-relaxed">${ext.description}</p>
+
+                                <div class="flex items-center gap-3 bg-white p-3 rounded-xl border border-slate-200">
+                                    <label class="text-xs font-bold text-slate-900">Your Answer =</label>
+                                    <input type="number" step="0.1" id="ext-input-${ext.id}" placeholder="" class="w-36 px-3 py-1.5 border-2 border-slate-300 rounded-lg text-xs font-bold text-slate-900 bg-white focus:border-purple-500 focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="sol-ext-${ext.id}" class="hidden p-4 bg-purple-50 border border-purple-300 rounded-xl text-xs text-purple-950 font-mono space-y-2">
+                            <p class="font-bold text-purple-900 flex items-center gap-1.5 text-sm">
+                                <i class="fa-solid fa-trophy text-amber-500"></i> Complete Working &amp; Model Solution:
+                            </p>
+                            <div class="text-[11.5px] leading-relaxed text-slate-800">${ext.solutionTex}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function checkExtension(extId) {
+            const ext = extensionData.find(item => item.id === extId);
+            if (!ext) return;
+
+            const inputEl = document.getElementById(`ext-input-${extId}`);
+            const userVal = inputEl ? parseFloat(inputEl.value) : NaN;
+            const card = document.getElementById(`ext-card-${extId}`);
+            const sol = document.getElementById(`sol-ext-${extId}`);
+
+            const isCorrect = Math.abs(userVal - ext.correctVal) < 0.2;
+
+            if (isCorrect) {
+                if (card) card.className = "bg-emerald-50/70 border-2 border-emerald-500 rounded-2xl p-5 shadow-sm space-y-4";
+                incrementScore(`ext-${extId}`);
+                showToast("Challenge Solved!", "Correct solution.", "success");
+            } else {
+                if (card) card.className = "bg-rose-50/70 border-2 border-rose-500 rounded-2xl p-5 shadow-sm space-y-4";
+                showToast("Incorrect Answer", "Model working revealed below.", "error");
+            }
+
+            if (sol) {
+                sol.classList.remove('hidden');
+                if (window.MathJax && window.MathJax.typesetPromise) MathJax.typesetPromise([sol]);
+            }
+        }
+
+        // INITIALIZATION ON PAGE LOAD
+        window.onload = function() {
+            renderSimulatorSVG();
+            initDragController();
+            renderWorkedExamples();
+            renderIdentificationTasks();
+            renderCalculatedQuestions();
+            renderExtensions();
+
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise();
+            }
+        };
+    </script>
+</body>
+</html>
